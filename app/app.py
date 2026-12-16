@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+import gradio as gr
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -33,3 +34,24 @@ def classify(drawing, photo):
     else:
         msg = f"# {best['letter']}\n**{best['romanization']}**, {best['confidence']:.0%} confident"
     return scores, msg
+
+
+with gr.Blocks(title="Khmer Consonant Recognizer") as demo:
+    gr.Markdown("## Khmer Consonant Recognizer\nDraw one of the 33 Khmer consonants (ក … អ), large and centred, then press **Predict**.")
+    with gr.Row():
+        with gr.Column():
+            with gr.Tab("Draw"):
+                drawing = gr.Sketchpad(
+                    canvas_size=(400, 400), type="numpy", image_mode="RGBA", label="Draw here",
+                    brush=gr.Brush(default_size=14, colors=["#000000"], color_mode="fixed"),
+                )
+            with gr.Tab("Upload photo"):
+                photo = gr.Image(type="numpy", label="Photo of one handwritten letter (dark ink on light paper)")
+            button = gr.Button("Predict", variant="primary")
+        with gr.Column():
+            result = gr.Markdown()
+            top3 = gr.Label(num_top_classes=3, label="Top 3")
+    button.click(classify, inputs=[drawing, photo], outputs=[top3, result])
+
+if __name__ == "__main__":
+    demo.launch()
